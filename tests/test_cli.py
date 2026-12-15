@@ -4,12 +4,14 @@ import os
 import tempfile
 import unittest
 
-from support import run_cli
+from support import REPO_ROOT, run_cli
 
 
 class FileRunnerTests(unittest.TestCase):
     def setUp(self):
-        self._dir = tempfile.TemporaryDirectory()
+        # Keep scratch files inside the repository (git-ignored), never in
+        # the system temp folder.
+        self._dir = tempfile.TemporaryDirectory(dir=REPO_ROOT, prefix=".test-tmp-")
         self.addCleanup(self._dir.cleanup)
 
     def write(self, source: str) -> str:
