@@ -1,9 +1,9 @@
-"""Built-in functions available in every program: clock, len, append."""
+"""Built-in functions available in every program: clock, len, append, str."""
 
 import time
 from typing import Any
 
-from .runtime import NativeError, NativeFunction
+from .runtime import NativeError, NativeFunction, stringify
 
 
 def _clock(args: list[Any]) -> float:
@@ -25,9 +25,15 @@ def _append(args: list[Any]) -> None:
     return None
 
 
+def _str(args: list[Any]) -> str:
+    # Exactly the text that print would show for the same value.
+    return stringify(args[0])
+
+
 def make_builtins() -> list[NativeFunction]:
     return [
         NativeFunction("clock", 0, _clock),
         NativeFunction("len", 1, _len),
         NativeFunction("append", 2, _append),
+        NativeFunction("str", 1, _str),
     ]
