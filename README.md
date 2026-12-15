@@ -21,7 +21,7 @@ Zubeyir is a learning and portfolio project. It is written from scratch in plain
 You need Python 3.10 or newer. There is nothing to install.
 
 ```sh
-git clone https://github.com/<your-account>/zubeyir-lang.git
+git clone https://github.com/azubeyir-ersoylu/zubeyir-lang.git
 cd zubeyir-lang
 
 python -m zubeyir examples/fibonacci.zb   # run a file
@@ -50,11 +50,12 @@ print 3.0;              // 3 (whole numbers print without decimals)
 print "foo" + "bar";    // foobar
 print 1 == "1";         // false: no implicit type conversion
 print !nil;             // true
+print "Total: " + str(42);   // Total: 42
 ```
 
 - Arithmetic: `+ - * /`. Division by zero is a runtime error.
 - Comparison: `< <= > >=` (numbers only), equality: `== !=` (any values).
-- `+` adds two numbers or joins two strings. Mixing them is an error.
+- `+` adds two numbers or joins two strings. Mixing them is an error; convert with `str()` first.
 - Logic: `!`, `and`, `or`. `and`/`or` short-circuit and return one of their operands.
 - Truthiness: `nil` and `false` are falsy. Everything else, including `0` and `""`, is truthy.
 
@@ -138,6 +139,7 @@ print len(numbers);       // 4
 | --- | --- |
 | `len(x)` | Length of a list or a string. |
 | `append(list, value)` | Adds `value` to the end of `list`. Returns `nil`. |
+| `str(x)` | The text `print` would show for `x`, as a string: `str(5)` is `"5"`, `str(3.5)` is `"3.5"`, `str(nil)` is `"nil"`, `str([1, "a"])` is `[1, "a"]` (with the quotes). |
 | `clock()` | Seconds from a fixed starting point, as a number. Useful for timing code. |
 
 ## Lists: the main difference from Lox
@@ -193,7 +195,7 @@ source text ─► Scanner ─► tokens ─► Parser ─► AST ─► Resolve
 | `zubeyir/interpreter.py` | Walks the AST and evaluates it. |
 | `zubeyir/environment.py` | Nested scopes that map names to values. |
 | `zubeyir/runtime.py` | Runtime values: functions, classes, instances, truthiness, equality and printing. |
-| `zubeyir/natives.py` | Built-in functions: `clock`, `len`, `append`. |
+| `zubeyir/natives.py` | Built-in functions: `clock`, `len`, `append`, `str`. |
 | `zubeyir/errors.py` | Error types; every error carries a line number. |
 | `zubeyir/session.py` | Runs source through all stages and maps errors to exit codes. |
 | `zubeyir/cli.py` | Command line: file runner and REPL. |
