@@ -1,0 +1,28 @@
+// Fibonacci numbers, computed two ways.
+
+// Recursive: short and clear, but it repeats a lot of work.
+fun fib(n) {
+  if (n < 2) return n;
+  return fib(n - 1) + fib(n - 2);
+}
+
+// Iterative: builds the whole sequence in a list.
+fun fibSequence(count) {
+  var result = [];
+  var a = 0;
+  var b = 1;
+  for (var i = 0; i < count; i = i + 1) {
+    append(result, a);
+    var next = a + b;
+    a = b;
+    b = next;
+  }
+  return result;
+}
+
+print fib(20);
+print fibSequence(15);
+
+// Both approaches agree.
+var sequence = fibSequence(21);
+print fib(20) == sequence[20];

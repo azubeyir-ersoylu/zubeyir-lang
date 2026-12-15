@@ -1,0 +1,20 @@
+== Items ==
+A-1 hammer x4
+A-2 nails x250
+A-3 milk x6 (expires in 1d)
+A-4 bread x2 (expires in 5d)
+A-5 saw x1
+== Total value ==
+335
+== Low stock (fewer than 5) ==
+["hammer", "bread", "saw"]
+== Most valuable first ==
+nails: 250
+hammer: 48
+saw: 25
+milk: 6
+bread: 6
+original order kept: hammer
+== Restock ==
+[5, 250, 6, 5, 5]
+456

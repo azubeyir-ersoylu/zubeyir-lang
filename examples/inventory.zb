@@ -1,0 +1,178 @@
+// A small inventory system: classes, closures and lists working together.
+
+// ---- Helpers ---------------------------------------------------------
+
+var DIGITS = ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9"];
+
+// Turn a whole, non-negative number into a string. The language has no
+// built-in conversion, so we build one from a list of digit strings.
+fun toText(n) {
+  if (n < 10) return DIGITS[n];
+  var power = 1;
+  while (power * 10 <= n) power = power * 10;
+  var text = "";
+  while (power >= 1) {
+    var digit = 0;
+    while (n >= power) {
+      n = n - power;
+      digit = digit + 1;
+    }
+    text = text + DIGITS[digit];
+    power = power / 10;
+  }
+  return text;
+}
+
+fun forEach(list, action) {
+  for (var i = 0; i < len(list); i = i + 1) action(list[i]);
+}
+
+fun map(list, fn) {
+  var result = [];
+  // The inner function closes over both `result` and `fn`.
+  fun step(item) { append(result, fn(item)); }
+  forEach(list, step);
+  return result;
+}
+
+fun filter(list, keep) {
+  var result = [];
+  for (var i = 0; i < len(list); i = i + 1) {
+    if (keep(list[i])) append(result, list[i]);
+  }
+  return result;
+}
+
+fun reduce(list, combine, initial) {
+  var value = initial;
+  for (var i = 0; i < len(list); i = i + 1) value = combine(value, list[i]);
+  return value;
+}
+
+fun copy(list) {
+  fun same(x) { return x; }
+  return map(list, same);
+}
+
+// Insertion sort, ordered by `before(a, b)`. Sorts in place.
+fun sortBy(list, before) {
+  for (var i = 1; i < len(list); i = i + 1) {
+    var current = list[i];
+    var j = i - 1;
+    while (j >= 0 and before(current, list[j])) {
+      list[j + 1] = list[j];
+      j = j - 1;
+    }
+    list[j + 1] = current;
+  }
+  return list;
+}
+
+// A closure that hands out ids: A-1, A-2, ...
+fun makeIdGenerator(prefix) {
+  var last = 0;
+  fun next() {
+    last = last + 1;
+    return prefix + toText(last);
+  }
+  return next;
+}
+
+// ---- Domain ----------------------------------------------------------
+
+class Item {
+  init(id, name, price, quantity) {
+    this.id = id;
+    this.name = name;
+    this.price = price;
+    this.quantity = quantity;
+  }
+
+  total() {
+    return this.price * this.quantity;
+  }
+
+  label() {
+    return this.id + " " + this.name + " x" + toText(this.quantity);
+  }
+}
+
+class PerishableItem < Item {
+  init(id, name, price, quantity, daysLeft) {
+    super.init(id, name, price, quantity);
+    this.daysLeft = daysLeft;
+  }
+
+  // Items that expire within two days are sold at half price.
+  total() {
+    if (this.daysLeft <= 2) return super.total() / 2;
+    return super.total();
+  }
+
+  label() {
+    return super.label() + " (expires in " + toText(this.daysLeft) + "d)";
+  }
+}
+
+class Inventory {
+  init() {
+    this.items = [];
+  }
+
+  add(item) {
+    append(this.items, item);
+    return this;  // allows chaining
+  }
+
+  value() {
+    fun addTotal(sum, item) { return sum + item.total(); }
+    return reduce(this.items, addTotal, 0);
+  }
+
+  lowStock(limit) {
+    fun isLow(item) { return item.quantity < limit; }  // captures `limit`
+    return filter(this.items, isLow);
+  }
+}
+
+// ---- Program ---------------------------------------------------------
+
+var nextId = makeIdGenerator("A-");
+var inventory = Inventory();
+inventory
+  .add(Item(nextId(), "hammer", 12, 4))
+  .add(Item(nextId(), "nails", 1, 250))
+  .add(PerishableItem(nextId(), "milk", 2, 6, 1))
+  .add(PerishableItem(nextId(), "bread", 3, 2, 5))
+  .add(Item(nextId(), "saw", 25, 1));
+
+fun printLabel(item) { print item.label(); }
+fun nameOf(item) { return item.name; }
+fun quantityOf(item) { return item.quantity; }
+fun printTotal(item) { print item.name + ": " + toText(item.total()); }
+
+print "== Items ==";
+forEach(inventory.items, printLabel);
+
+print "== Total value ==";
+print inventory.value();
+
+print "== Low stock (fewer than 5) ==";
+print map(inventory.lowStock(5), nameOf);
+
+print "== Most valuable first ==";
+fun moreValuable(a, b) { return a.total() > b.total(); }
+var ranked = sortBy(copy(inventory.items), moreValuable);
+forEach(ranked, printTotal);
+print "original order kept: " + nameOf(inventory.items[0]);
+
+print "== Restock ==";
+fun makeRestocker(minimum) {
+  fun restock(item) {
+    if (item.quantity < minimum) item.quantity = minimum;
+  }
+  return restock;
+}
+forEach(inventory.items, makeRestocker(5));
+print map(inventory.items, quantityOf);
+print inventory.value();

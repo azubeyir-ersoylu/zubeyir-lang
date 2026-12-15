@@ -1,0 +1,81 @@
+// Lists: the main addition compared with Lox.
+
+var numbers = [5, 3, 8, 1];
+print numbers;
+print len(numbers);
+print numbers[0];
+
+// Write by index and grow with append().
+numbers[0] = 10;
+append(numbers, 7);
+print numbers;
+
+// Lists can hold any value, including other lists.
+var mixed = ["text", 42, true, nil, [1, 2]];
+print mixed;
+print mixed[4][1];
+
+// Lists are shared by reference.
+var alias = numbers;
+alias[1] = 0;
+print numbers;
+
+// Helpers written in Zubeyir itself.
+fun map(list, fn) {
+  var result = [];
+  for (var i = 0; i < len(list); i = i + 1) {
+    append(result, fn(list[i]));
+  }
+  return result;
+}
+
+fun filter(list, keep) {
+  var result = [];
+  for (var i = 0; i < len(list); i = i + 1) {
+    if (keep(list[i])) append(result, list[i]);
+  }
+  return result;
+}
+
+fun sum(list) {
+  var total = 0;
+  for (var i = 0; i < len(list); i = i + 1) {
+    total = total + list[i];
+  }
+  return total;
+}
+
+fun square(x) { return x * x; }
+fun isBig(x) { return x > 5; }
+
+print map(numbers, square);
+print filter(numbers, isBig);
+print sum(numbers);
+
+// Reverse a list in place.
+fun reverse(list) {
+  var left = 0;
+  var right = len(list) - 1;
+  while (left < right) {
+    var temp = list[left];
+    list[left] = list[right];
+    list[right] = temp;
+    left = left + 1;
+    right = right - 1;
+  }
+}
+
+reverse(numbers);
+print numbers;
+
+// A 3x3 grid as a list of lists.
+var grid = [];
+for (var row = 0; row < 3; row = row + 1) {
+  var cells = [];
+  for (var col = 0; col < 3; col = col + 1) {
+    append(cells, row * 3 + col);
+  }
+  append(grid, cells);
+}
+print grid;
+print len("strings have a length too");

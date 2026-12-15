@@ -1,0 +1,63 @@
+// Classes, inheritance with `<`, and `super`.
+
+class Shape {
+  init(name) {
+    this.name = name;
+  }
+
+  area() {
+    return 0;
+  }
+
+  describe() {
+    print this.name + " with area:";
+    print this.area();
+  }
+}
+
+class Rectangle < Shape {
+  init(width, height) {
+    super.init("rectangle");
+    this.width = width;
+    this.height = height;
+  }
+
+  area() {
+    return this.width * this.height;
+  }
+}
+
+class Square < Rectangle {
+  init(side) {
+    super.init(side, side);   // reuse Rectangle's constructor
+    this.name = "square";
+  }
+
+  describe() {
+    print "A square is a special rectangle.";
+    super.describe();         // then do what Rectangle (Shape) does
+  }
+}
+
+class Circle < Shape {
+  init(radius) {
+    super.init("circle");
+    this.radius = radius;
+  }
+
+  area() {
+    return 3.14 * this.radius * this.radius;
+  }
+}
+
+var shapes = [Rectangle(3, 4), Square(5), Circle(2)];
+for (var i = 0; i < len(shapes); i = i + 1) {
+  shapes[i].describe();
+}
+
+print Square;
+print shapes[1];
+
+// Methods are values: a bound method remembers its object.
+var describeCircle = shapes[2].describe;
+describeCircle();

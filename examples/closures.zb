@@ -1,0 +1,44 @@
+// A counter built from a closure. Each counter keeps its own private
+// `count`, which nothing outside the closure can touch.
+fun makeCounter() {
+  var count = 0;
+  fun increment() {
+    count = count + 1;
+    return count;
+  }
+  return increment;
+}
+
+var first = makeCounter();
+var second = makeCounter();
+
+print first();   // 1
+print first();   // 2
+print second();  // 1: a separate counter
+print first();   // 3
+
+// Closures can capture parameters too.
+fun makeAdder(amount) {
+  fun add(x) {
+    return x + amount;
+  }
+  return add;
+}
+
+var addTen = makeAdder(10);
+print addTen(5);           // 15
+print makeAdder(1)(41);    // 42
+
+// Two closures can share the same captured variable.
+fun makeAccount(balance) {
+  fun deposit(amount) { balance = balance + amount; }
+  fun current() { return balance; }
+  return [deposit, current];
+}
+
+var account = makeAccount(100);
+var deposit = account[0];
+var current = account[1];
+deposit(50);
+deposit(25);
+print current();           // 175
