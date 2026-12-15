@@ -2,27 +2,6 @@
 
 // ---- Helpers ---------------------------------------------------------
 
-var DIGITS = ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9"];
-
-// Turn a whole, non-negative number into a string. The language has no
-// built-in conversion, so we build one from a list of digit strings.
-fun toText(n) {
-  if (n < 10) return DIGITS[n];
-  var power = 1;
-  while (power * 10 <= n) power = power * 10;
-  var text = "";
-  while (power >= 1) {
-    var digit = 0;
-    while (n >= power) {
-      n = n - power;
-      digit = digit + 1;
-    }
-    text = text + DIGITS[digit];
-    power = power / 10;
-  }
-  return text;
-}
-
 fun forEach(list, action) {
   for (var i = 0; i < len(list); i = i + 1) action(list[i]);
 }
@@ -73,7 +52,7 @@ fun makeIdGenerator(prefix) {
   var last = 0;
   fun next() {
     last = last + 1;
-    return prefix + toText(last);
+    return prefix + str(last);
   }
   return next;
 }
@@ -93,7 +72,7 @@ class Item {
   }
 
   label() {
-    return this.id + " " + this.name + " x" + toText(this.quantity);
+    return this.id + " " + this.name + " x" + str(this.quantity);
   }
 }
 
@@ -110,7 +89,7 @@ class PerishableItem < Item {
   }
 
   label() {
-    return super.label() + " (expires in " + toText(this.daysLeft) + "d)";
+    return super.label() + " (expires in " + str(this.daysLeft) + "d)";
   }
 }
 
@@ -149,13 +128,12 @@ inventory
 fun printLabel(item) { print item.label(); }
 fun nameOf(item) { return item.name; }
 fun quantityOf(item) { return item.quantity; }
-fun printTotal(item) { print item.name + ": " + toText(item.total()); }
+fun printTotal(item) { print item.name + ": " + str(item.total()); }
 
 print "== Items ==";
 forEach(inventory.items, printLabel);
 
-print "== Total value ==";
-print inventory.value();
+print "Total value: " + str(inventory.value());
 
 print "== Low stock (fewer than 5) ==";
 print map(inventory.lowStock(5), nameOf);
@@ -174,5 +152,5 @@ fun makeRestocker(minimum) {
   return restock;
 }
 forEach(inventory.items, makeRestocker(5));
-print map(inventory.items, quantityOf);
-print inventory.value();
+print "Quantities: " + str(map(inventory.items, quantityOf));
+print "Total value: " + str(inventory.value());
